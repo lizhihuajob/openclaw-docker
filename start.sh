@@ -63,7 +63,7 @@ echo "正在启动OpenClaw..."
 
 # 运行openclaw gateway
 cd /app
-exec openclaw gateway --port ${OPENCLAW_PORT:-3000} --host 0.0.0.0
+exec openclaw gateway --port ${OPENCLAW_PORT:-3000}
 
 # 等待所有进程
 wait $CONFIG_PID
