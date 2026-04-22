@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  openclaw:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: openclaw-docker:latest
+    container_name: openclaw
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    volumes:
+      - openclaw-data:/root/.openclaw
+      - ./data:/data
+    environment:
+      - OPENCLAW_PORT=3000
+      - CONFIG_PORT=3001
+      - GATEWAY_TOKEN=openclaw-docker-default
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - openclaw-network
+
+networks:
+  openclaw-network:
+    driver: bridge
+
+volumes:
+  openclaw-data:
+    driver: local
