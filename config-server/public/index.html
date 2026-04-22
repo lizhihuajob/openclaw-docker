@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw 配置管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-right: 10px;
+        }
+
+        .status-running {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-input::placeholder {
+            color: #aaa;
+        }
+
+        .form-hint {
+            font-size: 0.8125rem;
+            color: #666;
+            margin-top: 6px;
+        }
+
+        .model-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .model-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .model-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.05rem;
+        }
+
+        .model-configured {
+            color: #28a745;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .model-not-configured {
+            color: #dc3545;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 16px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .info-box p {
+            color: #004085;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .link-list {
+            list-style: none;
+        }
+
+        .link-list li {
+            margin-bottom: 10px;
+        }
+
+        .link-list a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .link-list a:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .configured-models {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .model-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .model-chip::before {
+            content: "✓ ";
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦞 OpenClaw 配置管理</h1>
+            <p>配置您的模型API密钥，开始使用OpenClaw</p>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">服务状态</h2>
+            <div id="status-container">
+                <div class="loading" id="status-loading">
+                    <div class="spinner"></div>
+                    <p>加载中...</p>
+                </div>
+                <div id="status-content"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">模型API密钥配置</h2>
+            
+            <div class="info-box">
+                <p>
+                    <strong>提示：</strong>至少需要配置一个模型的API密钥才能使用OpenClaw。
+                    所有API密钥仅存储在本地，不会发送到第三方服务器。
+                    配置完成后需要重启容器才能生效。
+                </p>
+            </div>
+
+            <div id="alert-container"></div>
+
+            <form id="config-form">
+                <div class="model-section">
+                    <div class="model-header">
+                        <span class="model-name">OpenAI (推荐)</span>
+                        <span id="openai-status" class="model-not-configured">未配置</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="OPENAI_API_KEY">API Key</label>
+                        <input type="password" id="OPENAI_API_KEY" name="OPENAI_API_KEY" 
+                               class="form-input" placeholder="sk-...">
+                        <p class="form-hint">
+                            获取地址: <a href="https://platform.openai.com/api-keys" target="_blank">https://platform.openai.com/api-keys</a>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="model-section">
+                    <div class="model-header">
+                        <span class="model-name">Anthropic (Claude)</span>
+                        <span id="anthropic-status" class="model-not-configured">未配置</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ANTHROPIC_API_KEY">API Key</label>
+                        <input type="password" id="ANTHROPIC_API_KEY" name="ANTHROPIC_API_KEY" 
+                               class="form-input" placeholder="sk-ant-...">
+                        <p class="form-hint">
+                            获取地址: <a href="https://console.anthropic.com/" target="_blank">https://console.anthropic.com/</a>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="model-section">
+                    <div class="model-header">
+                        <span class="model-name">Google Gemini</span>
+                        <span id="gemini-status" class="model-not-configured">未配置</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="GEMINI_API_KEY">API Key</label>
+                        <input type="password" id="GEMINI_API_KEY" name="GEMINI_API_KEY" 
+                               class="form-input" placeholder="AIzaSy...">
+                        <p class="form-hint">
+                            获取地址: <a href="https://aistudio.google.com/app/apikey" target="_blank">https://aistudio.google.com/app/apikey</a>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="model-section">
+                    <div class="model-header">
+                        <span class="model-name">Kimi (Moonshot)</span>
+                        <span id="kimi-status" class="model-not-configured">未配置</span>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="KIMI_API_KEY">API Key</label>
+                        <input type="password" id="KIMI_API_KEY" name="KIMI_API_KEY" 
+                               class="form-input" placeholder="sk-...">
+                        <p class="form-hint">
+                            获取地址: <a href="https://platform.moonshot.cn/console/api-keys" target="_blank">https://platform.moonshot.cn/console/api-keys</a>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="submit" class="btn btn-primary">保存配置</button>
+                    <button type="button" class="btn btn-secondary" onclick="window.location.reload()">刷新</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">快速链接</h2>
+            <ul class="link-list">
+                <li><a href="http://localhost:3000" target="_blank">→ OpenClaw Web 界面 (端口 3000)</a></li>
+                <li><a href="https://docs.openclaw.ai/" target="_blank">→ OpenClaw 官方文档</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        async function loadStatus() {
+            const loadingEl = document.getElementById('status-loading');
+            const contentEl = document.getElementById('status-content');
+            
+            loadingEl.style.display = 'block';
+            contentEl.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                if (data.success) {
+                    let html = `
+                        <div>
+                            <span class="status-badge status-running">运行中</span>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <p style="color: #666; margin-bottom: 10px;"><strong>OpenClaw 端口:</strong> ${data.openclawPort}</p>
+                            <p style="color: #666; margin-bottom: 10px;"><strong>配置端口:</strong> ${data.configPort}</p>
+                    `;
+
+                    if (data.configuredModels.length > 0) {
+                        html += `<p style="color: #666; margin-bottom: 10px;"><strong>已配置模型:</strong></p>
+                            <div class="configured-models">`;
+                        data.configuredModels.forEach(model => {
+                            html += `<span class="model-chip">${model}</span>`;
+                        });
+                        html += `</div>`;
+                    } else {
+                        html += `<p style="color: #dc3545;"><strong>警告:</strong> 未配置任何模型API密钥</p>`;
+                    }
+
+                    html += `</div>`;
+                    contentEl.innerHTML = html;
+                }
+            } catch (error) {
+                contentEl.innerHTML = `
+                    <div class="alert alert-error">
+                        无法获取服务状态: ${error.message}
+                    </div>
+                `;
+            }
+
+            loadingEl.style.display = 'none';
+            contentEl.style.display = 'block';
+        }
+
+        async function loadConfig() {
+            try {
+                const response = await fetch('/api/config');
+                const data = await response.json();
+
+                if (data.success) {
+                    const fields = [
+                        'OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 
+                        'GEMINI_API_KEY', 'KIMI_API_KEY'
+                    ];
+
+                    fields.forEach(field => {
+                        const input = document.getElementById(field);
+                        if (input && data.config[field]) {
+                            input.value = data.config[field];
+                            
+                            const statusEl = document.getElementById(field.toLowerCase().replace('_api_key', '-status'));
+                            if (statusEl) {
+                                statusEl.textContent = '已配置';
+                                statusEl.className = 'model-configured';
+                            }
+                        }
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to load config:', error);
+            }
+        }
+
+        function showAlert(type, message) {
+            const container = document.getElementById('alert-container');
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-error';
+            
+            container.innerHTML = `
+                <div class="alert ${alertClass}">
+                    ${message}
+                </div>
+            `;
+
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        document.getElementById('config-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = {
+                OPENAI_API_KEY: document.getElementById('OPENAI_API_KEY').value,
+                ANTHROPIC_API_KEY: document.getElementById('ANTHROPIC_API_KEY').value,
+                GEMINI_API_KEY: document.getElementById('GEMINI_API_KEY').value,
+                KIMI_API_KEY: document.getElementById('KIMI_API_KEY').value
+            };
+
+            try {
+                const response = await fetch('/api/config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('success', data.message);
+                    loadStatus();
+                    loadConfig();
+                } else {
+                    showAlert('error', '保存失败: ' + data.message);
+                }
+            } catch (error) {
+                showAlert('error', '保存失败: ' + error.message);
+            }
+        });
+
+        loadStatus();
+        loadConfig();
+    </script>
+</body>
+</html>
