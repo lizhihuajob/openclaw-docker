@@ -11,6 +11,9 @@ RUN apt-get update && apt-get install -y \
     wget \
     && rm -rf /var/lib/apt/lists/*
 
+# 设置npm镜像源（使用国内镜像加速）
+RUN npm config set registry https://registry.npmmirror.com
+
 # 安装最新版本的openclaw
 RUN npm install -g openclaw@latest
 
